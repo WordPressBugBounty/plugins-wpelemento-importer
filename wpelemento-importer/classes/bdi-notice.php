@@ -19,7 +19,6 @@ if ( ! class_exists( 'BDI_Admin_Notice' ) ) {
             $bdi_admin_notices = get_option( 'bdi_admin_notices', [] );
 
             $bdi_notice_params = array(
-                'WPEI_THEME_LICENCE_ENDPOINT'	=>	WPEI_THEME_LICENCE_ENDPOINT,
                 'ajax_url' 	 					=>	esc_url( admin_url( 'admin-ajax.php' ) ),
 				'bdi_admin_notices'				=>	$bdi_admin_notices,
 				'wpnonce'						=>	wp_create_nonce( 'bdi_notice_nonce' )
@@ -66,7 +65,7 @@ if ( ! class_exists( 'BDI_Admin_Notice' ) ) {
 				exit;
 			}
 
-			$endpoint	=	WPEI_THEME_LICENCE_ENDPOINT . 'get_client_admin_notices_for_client';
+			$endpoint	=	WPEI_SHOPIFY_LICENCE_ENDPOINT . 'get_client_admin_notices_for_client';
 			$response	=	wp_remote_post( $endpoint );
 
 			if ( is_wp_error( $response ) ) {

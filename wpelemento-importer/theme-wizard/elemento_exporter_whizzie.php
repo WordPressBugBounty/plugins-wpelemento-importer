@@ -1073,7 +1073,7 @@ class WPElemento_Importer_ThemeWhizzie {
                       <h3><?php echo esc_html($get_the_title); ?></h3>
                       <div class="main-grid-card-parent-inner-button">
                         <a target="_blank" href="<?php echo esc_url($product_permalink); ?>" class="main-grid-card-parent-inner-button-buy"><?php echo esc_html('Buy Now'); ?></a>
-                        <a target="_blank" href="<?php echo esc_url($live_demo); ?>" class="main-grid-card-parent-inner-button-preview"><?php echo esc_html('Demo'); ?></a>
+                        <a href="#" data-demo-url="<?php echo esc_url($live_demo); ?>" data-theme-title="<?php echo esc_attr($get_the_title); ?>" data-buy-url="<?php echo esc_url($product_permalink); ?>" class="main-grid-card-parent-inner-button-preview wpel-demo-preview-btn"><?php echo esc_html('Demo'); ?></a>
                       </div>
                     </div>
                   </div>

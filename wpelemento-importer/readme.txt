@@ -4,7 +4,7 @@ Tags: website builder, One click demo Import, templates
 Requires at least: 5.2
 Tested up to: 6.9
 Requires PHP: 7.2
-Stable tag: 0.6.7
+Stable tag: 0.6.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,8 +108,11 @@ By following these steps, you can efficiently set up your WordPress website usin
 
 == Changelog ==
 
+= 0.6.8 - 2026-05-04 =
+* **Added** - Demo popup for all the themes.
+
 = 0.6.7 - 2026-12-02 =
-* **Fixes** - Resolved plugin activation failed issue. 
+* **Fixes** - Resolved plugin activation failed issue.
 
 = 0.6.6 - 2026-19-01 =
 * **Fixes** - Made TGM compatible with our Free Themes.

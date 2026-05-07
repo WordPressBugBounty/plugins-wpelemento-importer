@@ -59,7 +59,7 @@ jQuery(document).ready(function($) {
                                             <h3>`+ product_node.title +`</h3>
                                             <div class="main-grid-card-parent-inner-button">
                                                 <a target="_blank" href="`+ product_permalink +`" class="main-grid-card-parent-inner-button-buy">Buy Now</a>
-                                                <a target="_blank" href="`+ demo_link +`" class="main-grid-card-parent-inner-button-preview">Demo</a>
+                                                <a href="#" class="main-grid-card-parent-inner-button-preview wpel-demo-preview-btn" data-demo-url="`+ demo_link +`" data-theme-title="`+ product_node.title +`" data-buy-url="`+ product_permalink +`">Demo</a>
                                             </div>
                                         </div>
                                     </div>
@@ -128,7 +128,7 @@ jQuery(document).ready(function($) {
                                             <h3>`+ product_node.title +`</h3>
                                             <div class="main-grid-card-parent-inner-button">
                                                 <a target="_blank" href="`+ product_permalink +`" class="main-grid-card-parent-inner-button-buy">Buy Now</a>
-                                                <a target="_blank" href="`+ demo_link +`" class="main-grid-card-parent-inner-button-preview">Demo</a>
+                                                <a href="#" class="main-grid-card-parent-inner-button-preview wpel-demo-preview-btn" data-demo-url="`+ demo_link +`" data-theme-title="`+ product_node.title +`" data-buy-url="`+ product_permalink +`">Demo</a>
                                             </div>
                                         </div>
                                     </div>
