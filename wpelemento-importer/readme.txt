@@ -2,9 +2,9 @@
 Contributors: wpelemento
 Tags: website builder, One click demo Import, templates
 Requires at least: 5.2
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.2
-Stable tag: 0.6.9
+Stable tag: 0.7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,9 @@ imports. Empower your creativity and streamline your workflow with WPelemento Im
 By following these steps, you can efficiently set up your WordPress website using WP Elemento themes with WPelemento Importer. This streamlined process ensures that even users with minimal technical expertise can achieve professional results quickly and easily
 
 == Changelog ==
+
+= 0.7.0 - 2026-27-05 =
+* **Fixes** - Minor css fixes.
 
 = 0.6.9 - 2026-20-05 =
 * **Fixes** - Minor css fixes.

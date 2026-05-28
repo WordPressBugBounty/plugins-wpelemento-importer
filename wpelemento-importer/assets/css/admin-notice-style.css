@@ -17,7 +17,7 @@
 .ele-banner-para{
     letter-spacing: 0px;
     color: #000000;
-    font-size: 26px;
+    font-size: 26px !important;
     font-family: roboto;
     line-height: 40px;
     font-weight: 400;
@@ -68,4 +68,9 @@
 
 .toplevel_page_elemento-templates a.toplevel_page_elemento-templates .wp-menu-name {
     font-weight: bold;
+}
+
+.upsell-notice a{
+    color: #fff !important;
+    text-decoration: none !important;
 }
