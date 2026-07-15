@@ -4,7 +4,7 @@ Tags: website builder, One click demo Import, templates
 Requires at least: 5.2
 Tested up to: 7.0
 Requires PHP: 7.2
-Stable tag: 0.7.0
+Stable tag: 0.7.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,14 @@ imports. Empower your creativity and streamline your workflow with WPelemento Im
 By following these steps, you can efficiently set up your WordPress website using WP Elemento themes with WPelemento Importer. This streamlined process ensures that even users with minimal technical expertise can achieve professional results quickly and easily
 
 == Changelog ==
+
+= 0.7.1 - 2026-07-13 =
+* **Fixes** - Fixed empty permalink/edit link after Elementor demo import.
+* **Security** - Added nonce/capability checks to license, template, and pagination AJAX actions.
+* **Security** - Blocked unauthenticated access to editor upsell AJAX actions.
+* **Performance** - Cached remote API calls instead of running them on every admin page load.
+* **Performance** - Switched a raw cURL call to the WordPress HTTP API.
+* **Performance** - Fixed script versioning so browsers can cache plugin JS.
 
 = 0.7.0 - 2026-27-05 =
 * **Fixes** - Minor css fixes.

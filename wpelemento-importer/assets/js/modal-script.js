@@ -39,7 +39,8 @@ jQuery(document).ready(function($){
                       url: modal_templates_script.ajaxurl,
                       type: 'POST',
                       data: {
-                          action: 'get_collections'
+                          action: 'get_collections',
+                          wpnonce: modal_templates_script.wpnonce
                       },
                       success: function(response) {
                         if ( response.success && response.data ) {
@@ -56,6 +57,7 @@ jQuery(document).ready(function($){
                         type: 'POST',
                         data: {
                             action: 'get_filtered_products',
+                            wpnonce: modal_templates_script.wpnonce,
                             handle: '',
                             page: 0,
                             collectionIds: []
@@ -259,6 +261,7 @@ jQuery(document).ready(function($){
                 type: 'POST',
                 data: {
                     action: 'get_filtered_products',
+                    wpnonce: modal_templates_script.wpnonce,
                     handle: search_field,
                     page: page,
                     collectionIds: checkedValues

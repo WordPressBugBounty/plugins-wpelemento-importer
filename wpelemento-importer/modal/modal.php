@@ -2,14 +2,15 @@
 add_action( 'elementor/editor/after_enqueue_scripts', 'wp_elemento_templates_enqueue_scripts' );
 function wp_elemento_templates_enqueue_scripts() {
     wp_register_script(
-        'elemento-modal-templates-script', 
-        EDI_URL . 'assets/js/modal-script.js', 
-        array('jquery'), 
-        time()
+        'elemento-modal-templates-script',
+        EDI_URL . 'assets/js/modal-script.js',
+        array('jquery'),
+        EDI_VERSION
     );
 
     wp_localize_script('elemento-modal-templates-script', 'modal_templates_script',[
-        'ajaxurl' => admin_url( 'admin-ajax.php' )
+        'ajaxurl' => admin_url( 'admin-ajax.php' ),
+        'wpnonce' => wp_create_nonce( 'wpel_modal_nonce' )
     ]);
 
     wp_enqueue_script('elemento-modal-templates-script');
@@ -22,6 +23,10 @@ function wp_elemento_templates_enqueue_scripts() {
 }
 
 function get_collections() {
+    if ( ! check_ajax_referer( 'wpel_modal_nonce', 'wpnonce', false ) || ! current_user_can( 'edit_posts' ) ) {
+        wp_send_json_error( array( 'collections' => [], 'code' => 403, 'msg' => 'Insufficient permissions.' ) );
+    }
+
     $remote_post_data = array(
         'body' => array()
     );
@@ -60,13 +65,15 @@ function get_collections() {
 }
 
 add_action('wp_ajax_get_collections','get_collections');
-add_action('wp_ajax_nopriv_get_collections','get_collections');
 
 function get_filtered_products() {
+    if ( ! check_ajax_referer( 'wpel_modal_nonce', 'wpnonce', false ) || ! current_user_can( 'edit_posts' ) ) {
+        wp_send_json_error( array( 'products' => [], 'code' => 403, 'msg' => 'Insufficient permissions.' ) );
+    }
 
-    $handle = isset($_POST['handle']) ? $_POST['handle'] : '';
-    $collectionIds = isset($_POST['collectionIds']) ? $_POST['collectionIds'] : '';
-    $page = isset($_POST['page']) ? $_POST['page'] : 0;
+    $handle = isset($_POST['handle']) ? sanitize_text_field( wp_unslash( $_POST['handle'] ) ) : '';
+    $collectionIds = isset($_POST['collectionIds']) && is_array($_POST['collectionIds']) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['collectionIds'] ) ) : '';
+    $page = isset($_POST['page']) ? absint( $_POST['page'] ) : 0;
 
     $remote_post_data = array(
         'productHandle' => $handle,
@@ -121,4 +128,3 @@ function get_filtered_products() {
 }
 
 add_action('wp_ajax_get_filtered_products','get_filtered_products');
-add_action('wp_ajax_nopriv_get_filtered_products','get_filtered_products');

@@ -19,6 +19,12 @@ function premium_upsell_banner_admin_notice() {
 
 function premium_upsell_banner_notice_html(){
 
+    $transient_key = 'wpel_upsell_banner_' . md5(wp_get_theme()->get('TextDomain'));
+    $cached_html = get_transient($transient_key);
+    if (false !== $cached_html) {
+        return $cached_html;
+    }
+
     $endpoint = WPEI_SHOPIFY_LICENCE_ENDPOINT . 'get_elemento_premium_theme_details';
     $body = ['theme_text_domain' => wp_get_theme()->get('TextDomain') ];
     $body = wp_json_encode($body);
@@ -28,11 +34,11 @@ function premium_upsell_banner_notice_html(){
     $html = '';
 
     if (!is_wp_error($response)) {
-        
+
         $response_body = wp_remote_retrieve_body($response);
         $response_body = json_decode($response_body);
         $currency_symbol = $response_body->currency_symbol;
-        
+
         if (!empty($response_body->data)) {
             $product_data = $response_body->data[0];
 
@@ -41,7 +47,7 @@ function premium_upsell_banner_notice_html(){
             $product_permalink = $product_data->permalink;
 
             $final_price = $currency_symbol.''.$product_price;
-            
+
             $html .= '<section class="ele-banner-main">
                 <div class="ele-banner-main-content">
                     <h3 class="ele-banner-heading">Upgrade to Premium | Get 30% OFF</h3>
@@ -52,11 +58,11 @@ function premium_upsell_banner_notice_html(){
                     </div>
                 </div>
             </section>';
-
-            return $html;
         }
-        return $html;
     }
+
+    // Cache successful lookups longer than empty/failed ones so a transient outage self-heals quickly.
+    set_transient($transient_key, $html, $html !== '' ? 12 * HOUR_IN_SECONDS : 15 * MINUTE_IN_SECONDS);
 
     return $html;
 

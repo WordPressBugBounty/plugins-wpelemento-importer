@@ -3,7 +3,7 @@
   Plugin Name:       WPElemento Importer
   Plugin URI:        
   Description:       Effortlessly set up WordPress themes with WPelemento Importer. One-click demo imports, Elementor compatibility, and support for diverse themes.
-  Version:           0.7.0
+  Version:           0.7.1
   Requires at least: 5.2
   Requires PHP:      7.2
   Author:            wpelemento
@@ -31,6 +31,7 @@ define( 'EDI_BASE', plugin_basename( EDI_FILE ) );
 define( 'EDI_DIR', plugin_dir_path( EDI_FILE ) );
 define( 'EDI_URL', plugins_url( '/', EDI_FILE ) );
 define( 'EDI_NAME', 'WPElemento Importer' );
+define( 'EDI_VERSION', '0.7.1' );
 define( 'WPELEMENTO_IMPORTER_TEXT_DOMAIN', "wpelemento-importer" );
 
 define( 'WPELEMENTO_MAIN_URL', "https://preview.wpelemento.com/" );
