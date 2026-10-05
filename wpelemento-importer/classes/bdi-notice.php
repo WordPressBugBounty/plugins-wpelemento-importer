@@ -33,7 +33,7 @@ if ( ! class_exists( 'BDI_Admin_Notice' ) ) {
 
         function bdi_admin_notice_ignore() {
 
-            if ( ! wp_verify_nonce( $_POST['wpnonce'], 'bdi_notice_nonce' ) ) {
+            if ( ! isset( $_POST['wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpnonce'] ) ), 'bdi_notice_nonce' ) ) {
                 exit;
             }
 
@@ -41,8 +41,15 @@ if ( ! class_exists( 'BDI_Admin_Notice' ) ) {
                 exit;
             }
 
-            $bdi_admin_notice_id	=	sanitize_text_field( $_POST['bdi_admin_notice_id'] );
+            $bdi_admin_notice_id	=	isset( $_POST['bdi_admin_notice_id'] ) ? sanitize_text_field( wp_unslash( $_POST['bdi_admin_notice_id'] ) ) : '';
+            if ( '' === $bdi_admin_notice_id ) {
+                wp_send_json_error();
+            }
+
             $bdi_admin_notices		=	get_option( 'bdi_admin_notices', [] );
+            if ( ! is_array( $bdi_admin_notices ) ) {
+                $bdi_admin_notices = [];
+            }
 
             array_push( $bdi_admin_notices, $bdi_admin_notice_id );
 
@@ -57,7 +64,7 @@ if ( ! class_exists( 'BDI_Admin_Notice' ) ) {
         function bdi_get_admin_notices() {
 
 			// Check for nonce security
-			if ( ! wp_verify_nonce( $_POST['wpnonce'], 'bdi_notice_nonce' ) ) {
+			if ( ! isset( $_POST['wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpnonce'] ) ), 'bdi_notice_nonce' ) ) {
 				exit;
 			}
 
@@ -76,7 +83,7 @@ if ( ! class_exists( 'BDI_Admin_Notice' ) ) {
 
 			$response_json	= json_decode( wp_remote_retrieve_body( $response ) );
 
-			$notices_data		= $response_json->data;
+			$notices_data		= ( is_object( $response_json ) && isset( $response_json->data ) ) ? $response_json->data : array();
 			wp_send_json_success( $notices_data );
 		}
     }

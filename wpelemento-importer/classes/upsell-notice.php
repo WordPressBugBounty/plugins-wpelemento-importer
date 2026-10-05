@@ -37,21 +37,21 @@ function premium_upsell_banner_notice_html(){
 
         $response_body = wp_remote_retrieve_body($response);
         $response_body = json_decode($response_body);
-        $currency_symbol = $response_body->currency_symbol;
+        $currency_symbol = isset($response_body->currency_symbol) ? $response_body->currency_symbol : '';
 
-        if (!empty($response_body->data)) {
+        if (is_object($response_body) && !empty($response_body->data) && is_array($response_body->data) && isset($response_body->data[0]->permalink)) {
             $product_data = $response_body->data[0];
 
-            $product_title = $product_data->title;
-            $product_price = $product_data->price;
+            $product_title = isset($product_data->title) ? esc_html($product_data->title) : '';
+            $product_price = isset($product_data->price) ? $product_data->price : '';
             $product_permalink = $product_data->permalink;
 
-            $final_price = $currency_symbol.''.$product_price;
+            $final_price = esc_html($currency_symbol.''.$product_price);
 
             $html .= '<section class="ele-banner-main">
                 <div class="ele-banner-main-content">
-                    <h3 class="ele-banner-heading">Upgrade to Premium | Get 30% OFF</h3>
-                    <p class="ele-banner-para">Try Our '.$product_title.' & Explore Some Additional Features At Just '.$final_price.' Use Coupon "<span class="ele-banner-coupon-code">WP30</span>"</p>
+                    <h3 class="ele-banner-heading">Upgrade to Premium | Get 25% OFF</h3>
+                    <p class="ele-banner-para">Try Our '.$product_title.' & Explore Some Additional Features At Just '.$final_price.' Use Coupon "<span class="ele-banner-coupon-code">SPOOKY25</span>"</p>
                     <div class="ele-banner-button">
                         <a class="ele-banner-pre-btn ele-premium" target="_blank" href="'.esc_url($product_permalink).'">Get Premium</a>
                         <a class="ele-banner-pre-btn ele-explore" target="_blank" href="'.esc_url(admin_url('admin.php?page=elemento-templates')).'">Explore More Templates</a>

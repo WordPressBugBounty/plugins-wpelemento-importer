@@ -355,8 +355,8 @@ class WPElemento_Importer_ThemeWhizzie {
                 </div>
                 <div class="col-md-12">
                     <div class="main-grid-banner-coupon-parent">
-                        <h3 class="main-grid-banner-coupon-heading"><?php echo esc_html('Get Flat 30% OFF On Premium Themes'); ?></h3>
-                        <p class="main-grid-banner-coupon-para"><?php echo esc_html('Use Coupon Code "'); ?><span id="themeCouponCode"><?php echo esc_html('WP30');?></span><?php echo esc_html('" At Check Out'); ?></p>
+                        <h3 class="main-grid-banner-coupon-heading"><?php echo esc_html('Get Flat 25% OFF On Premium Themes'); ?></h3>
+                        <p class="main-grid-banner-coupon-para"><?php echo esc_html('Use Coupon Code "'); ?><span id="themeCouponCode"><?php echo esc_html('SPOOKY25');?></span><?php echo esc_html('" At Check Out'); ?></p>
                     </div>
                 </div>
             </div>
@@ -1024,8 +1024,8 @@ class WPElemento_Importer_ThemeWhizzie {
             </div>
             <div class="col-md-12">
               <div class="main-grid-banner-coupon-parent">
-                <h3 class="main-grid-banner-coupon-heading"><?php echo esc_html('Get Flat 30% OFF On Premium Themes'); ?></h3>
-                <p class="main-grid-banner-coupon-para"><?php echo esc_html('Use Coupon Code "'); ?><span id="themeCouponCode"><?php echo esc_html('WP30');?></span><?php echo esc_html('" At Check Out'); ?></p>
+                <h3 class="main-grid-banner-coupon-heading"><?php echo esc_html('Get Flat 25% OFF On Premium Themes'); ?></h3>
+                <p class="main-grid-banner-coupon-para"><?php echo esc_html('Use Coupon Code "'); ?><span id="themeCouponCode"><?php echo esc_html('SPOOKY25');?></span><?php echo esc_html('" At Check Out'); ?></p>
               </div>
             </div>
           </div>

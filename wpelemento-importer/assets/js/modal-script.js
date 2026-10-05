@@ -72,7 +72,7 @@ jQuery(document).ready(function($){
                                             <div class="header-banner-img">
                                             <img src="https://cdn.shopify.com/s/files/1/0640/0884/7520/files/modal-popup-banner-new.png?v=1723526343" alt="">
                                                 <div class="header-banner-inner">
-                                                    <h3> Get Flat 30% OFF On Premium Themes</h3>
+                                                    <h3> Get Flat 25% OFF On Premium Themes</h3>
                                                 </div>
                                             </div>
                                             <div class="header-btn">
@@ -139,7 +139,7 @@ jQuery(document).ready(function($){
                                                   </div>
                                                   <div class="popup-left-btm-banner">
                                                     <h4>ELEMENTOR THEME BUNDLE</h4>
-                                                    <p>Get Access to 60+ Elementor Themes at an unbeatable price of just $79</p>
+                                                    <p>Get Access to 60+ Elementor Themes at an unbeatable price of just $99</p>
                                                     <a href="https://www.wpelemento.com/products/wordpress-theme-bundle" target="_blank">BUY NOW</a>
                                                     <img src="https://cdn.shopify.com/s/files/1/0640/0884/7520/files/bundle-banner-image.png?v=1723786884">
                                                   </div>
@@ -357,7 +357,7 @@ jQuery(document).ready(function($){
                             '<button id="wpel-demo-nav-forward" style="'+btnBase+'" title="Forward">'+
                                 '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a7aaad" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'+
                             '</button>'+
-                            '<span style="margin-left:8px;background:#ffd15c;color:#1d2327;font-size:11px;font-weight:700;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:3px 8px;border-radius:999px;white-space:nowrap;">30% OFF: WP30</span>'+
+                            '<span style="margin-left:8px;background:#ffd15c;color:#1d2327;font-size:11px;font-weight:700;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:3px 8px;border-radius:999px;white-space:nowrap;">25% OFF: SPOOKY25</span>'+
                         '</div>'+
                         // Center: theme info + promo
                         '<div style="display:flex;align-items:center;gap:10px;min-width:0;">'+
@@ -398,18 +398,8 @@ jQuery(document).ready(function($){
             e.preventDefault();
             var demoUrl = $(this).data('demo-url');
             if (!demoUrl || demoUrl === '#') return;
-            $currentDemoBtn = $(this);
-                var themeTitle = $(this).data('theme-title') || '';
-                var buyUrl = $(this).data('buy-url') || '';
-            // Reset to desktop view
-            $('#wpel-demo-overlay-iframe').css({width:'100%', height:'100%'});
-            $('#wpel-demo-devices .wpel-device-btn').css({'opacity':'0.5','border-bottom':'2px solid transparent'}).removeClass('wpel-device-active');
-            $('#wpel-demo-devices .wpel-device-btn[data-device="desktop"]').css({'opacity':'1','border-bottom':'2px solid #2271b1'}).addClass('wpel-device-active');
-            $('#wpel-demo-overlay-title').text(themeTitle);
-            if (buyUrl) { $('#wpel-demo-overlay-buy').attr('href', buyUrl).show(); } else { $('#wpel-demo-overlay-buy').hide(); }
-            demoNavUpdate();
-            $('#wpel-demo-overlay-iframe').attr('src', demoUrl);
-            $('#wpel-demo-overlay').css('display', 'flex');
+            // Open the theme demo in a new browser tab
+            window.open(demoUrl, '_blank', 'noopener');
         });
 
         $('body').on('click', '#wpel-demo-overlay-close', function () {
