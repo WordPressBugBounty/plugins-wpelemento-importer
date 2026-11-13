@@ -49,6 +49,30 @@
     border-left-width: unset;
     box-shadow: unset;
     padding: unset !important;
+    position: relative;
+}
+.upsell-notice .wpei-upsell-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #1d2327;
+    color: #fff;
+    font-size: 22px;
+    line-height: 30px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+}
+.upsell-notice .wpei-upsell-close:hover,
+.upsell-notice .wpei-upsell-close:focus {
+    background: #135E96;
+    outline: none;
 }
 .ele-premium {
     margin-right: 6px;

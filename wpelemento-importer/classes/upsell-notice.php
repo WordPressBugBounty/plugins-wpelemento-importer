@@ -5,16 +5,47 @@ function premium_upsell_banner_admin_notice() {
     $theme_author = $theme->get('Author');
 
     $upsell_banner_html = '';
-    if ( $theme_author == 'wpelemento' ) {
+    if ( $theme_author == 'wpelemento' && ! wpei_upsell_banner_is_dismissed() ) {
         $upsell_banner_html = premium_upsell_banner_notice_html();
 
         if ($upsell_banner_html != '') { ?>
-            <div class="upsell-notice notice is-dismissible">
+            <div class="upsell-notice notice" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wpei_dismiss_upsell_banner' ) ); ?>">
+                <button type="button" class="wpei-upsell-close" aria-label="<?php esc_attr_e( 'Dismiss this notice', 'wpelemento-importer' ); ?>" title="<?php esc_attr_e( 'Dismiss', 'wpelemento-importer' ); ?>">&times;</button>
                 <?php echo $upsell_banner_html; ?>
             </div>
         <?php }
     } ?>
 
+<?php }
+
+// How long the banner stays hidden for a user after they close it.
+define( 'WPEI_UPSELL_DISMISS_DURATION', 7 * DAY_IN_SECONDS );
+
+function wpei_upsell_banner_is_dismissed() {
+    $dismissed_at = (int) get_user_meta( get_current_user_id(), 'wpei_upsell_banner_dismissed', true );
+    return $dismissed_at && ( time() - $dismissed_at ) < WPEI_UPSELL_DISMISS_DURATION;
+}
+
+add_action( 'wp_ajax_wpei_dismiss_upsell_banner', 'wpei_dismiss_upsell_banner' );
+function wpei_dismiss_upsell_banner() {
+    check_ajax_referer( 'wpei_dismiss_upsell_banner', 'nonce' );
+    update_user_meta( get_current_user_id(), 'wpei_upsell_banner_dismissed', time() );
+    wp_send_json_success();
+}
+
+// Own close button: WordPress's default dismiss icon is tiny, sits on top of the banner
+// image, and is not added at all on some Elementor admin pages.
+add_action( 'admin_footer', 'wpei_upsell_banner_close_script' );
+function wpei_upsell_banner_close_script() { ?>
+    <script>
+    jQuery( function ( $ ) {
+        $( document ).on( 'click', '.upsell-notice .wpei-upsell-close', function () {
+            var $notice = $( this ).closest( '.upsell-notice' );
+            $.post( ajaxurl, { action: 'wpei_dismiss_upsell_banner', nonce: $notice.data( 'nonce' ) } );
+            $notice.fadeOut( 200, function () { $notice.remove(); } );
+        } );
+    } );
+    </script>
 <?php }
 
 function premium_upsell_banner_notice_html(){
@@ -69,7 +100,7 @@ function premium_upsell_banner_notice_html(){
 }
 
 function enqueue_custom_admin_notice_styles() {
-    wp_enqueue_style('custom-admin-notice-style', EDI_URL . 'assets/css/admin-notice-style.css');
+    wp_enqueue_style('custom-admin-notice-style', EDI_URL . 'assets/css/admin-notice-style.css', array(), EDI_VERSION);
     wp_enqueue_style('custom-font-notice-style', 'https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
 }
 add_action('admin_enqueue_scripts', 'enqueue_custom_admin_notice_styles');
