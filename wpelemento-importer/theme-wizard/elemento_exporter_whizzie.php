@@ -57,7 +57,16 @@ class WPElemento_Importer_ThemeWhizzie {
         $this->init();
     }
 
+    /** True when the active theme ships the new wpelemento.com license client (inc/mega-license.php). */
+    public static function uses_mega_license() {
+      return class_exists('Mega_Theme_License') && method_exists('Mega_Theme_License', 'status');
+    }
     public static function get_the_validation_status() {
+      if (self::uses_mega_license()) {
+        // The demo import stays available while the license is ACTIVE or EXPIRED (a real purchase).
+        // It is closed for no key, an invalid key or a REVOKED (refunded) license.
+        return in_array(Mega_Theme_License::status(), array('ACTIVE', 'EXPIRED'), true) ? 'true' : 'false';
+      }
       return get_option('wpelemento_importer_pro_theme_validation_status');
     }
     public static function set_the_validation_status($is_valid) {
@@ -255,6 +264,29 @@ class WPElemento_Importer_ThemeWhizzie {
       );
     }
     public function activation_page() {
+      if (defined('GET_PREMIUM_THEME') && self::uses_mega_license()) {
+        $is_valid = ('true' === self::get_the_validation_status());
+        ?>
+        <div class="wee-wrap">
+          <p>
+            <?php
+            echo $is_valid
+              ? esc_html__('Your theme license is valid. You can import the demo now.', 'wpelemento-importer')
+              : esc_html__('Activate your license key on the Theme License page to import the demo.', 'wpelemento-importer');
+            ?>
+          </p>
+          <div class="licence-key-button-wrap">
+            <a class="button" href="<?php echo esc_url(admin_url('themes.php?page=mega-theme-license')); ?>"><?php esc_html_e('Open Theme License', 'wpelemento-importer'); ?></a>
+            <?php if ($is_valid) { ?>
+              <div class="next-button">
+                <button id="start-now-next" class="button" type="button" onclick="openCity(event, 'wee_demo_offer')"><?php esc_html_e('Next', 'wpelemento-importer'); ?></button>
+              </div>
+            <?php } ?>
+          </div>
+        </div>
+        <?php
+        return;
+      }
       if(defined('GET_PREMIUM_THEME')){
         $theme_key = WPElemento_Importer_ThemeWhizzie::get_the_theme_key();
         $validation_status = WPElemento_Importer_ThemeWhizzie::get_the_validation_status();
@@ -263,11 +295,11 @@ class WPElemento_Importer_ThemeWhizzie {
           <label><?php esc_html_e('Enter Your Theme License Key:', 'wpelemento-importer'); ?></label>
           <form id="wpelemento_importer_pro_license_form">
             <input type="text" name="wpelemento_importer_pro_license_key" value="<?php esc_attr_e($theme_key) ?>" <?php if ($validation_status === 'true') {
-              esc_html("disabled");
+              echo 'disabled';
             } ?> required placeholder="License Key" />
             <div class="licence-key-button-wrap">
               <button class="button" type="submit" name="button" <?php if ($validation_status === 'true') {
-                esc_html("disabled");
+                echo 'disabled';
               } ?>>
               <?php if ($validation_status === 'true') {
                 ?>
@@ -841,6 +873,9 @@ class WPElemento_Importer_ThemeWhizzie {
          if (!current_user_can('manage_options')) {
            wp_send_json_error(array('message' => esc_html__('Insufficient permissions. Administrator access required.', 'wpelemento-importer')));
          }
+         if (self::uses_mega_license()) {
+           wp_send_json(array('status' => false, 'msg' => 'Activate your key in Appearance > Theme License.'));
+         }
          if(defined('GET_PREMIUM_THEME')){
            $wpelemento_importer_pro_license_key = isset($_POST['wpelemento_importer_pro_license_key']) ? sanitize_text_field(wp_unslash($_POST['wpelemento_importer_pro_license_key'])) : '';
            $endpoint = WPEI_SHOPIFY_LICENCE_ENDPOINT . 'verifyTheme';
@@ -1115,7 +1150,9 @@ class WPElemento_Importer_ThemeWhizzie {
          $wpelemento_importer_pro_license_key = WPElemento_Importer_ThemeWhizzie::get_the_theme_key();
          $license_status_transient_key = 'wpel_license_status_' . md5($wpelemento_importer_pro_license_key);
          $response_body = get_transient($license_status_transient_key);
-         if (false === $response_body) {
+         if (self::uses_mega_license()) {
+           $response_body = null; // the theme's license client owns the status now
+         } elseif (false === $response_body) {
            $endpoint = WPEI_SHOPIFY_LICENCE_ENDPOINT . 'status';
            $body = ['theme_license_key' => $wpelemento_importer_pro_license_key, 'site_url' => site_url(), 'theme_text_domain' => wp_get_theme()->get('TextDomain') ];
            $body = wp_json_encode($body);
@@ -1497,12 +1534,12 @@ class WPElemento_Importer_ThemeWhizzie {
           $api_url = WPEI_SHOPIFY_LICENCE_ENDPOINT . 'get_elemento_themes_array_records_datatable';
           $options = ['headers' => ['Content-Type' => 'application/json', ]];
           $response = wp_remote_get($api_url, $options);
-          $json = json_decode( $response['body'] );
+          $json = is_wp_error($response) ? array() : json_decode( wp_remote_retrieve_body($response) );
 
           $wpei_free_text_domain = array();
 
-          foreach ($json as $value) {
-            foreach ($value as $values) {
+          foreach ((array) $json as $value) {
+            foreach ((array) $value as $values) {
               $get_all_domains = $values->theme_domain_array;
               array_push($wpei_free_text_domain, $get_all_domains);
             }
