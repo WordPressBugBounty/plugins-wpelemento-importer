@@ -28,10 +28,12 @@ function get_collections() {
     }
 
     $remote_post_data = array(
-        'body' => array()
+        'timeout' => 20,
+        'headers' => array( 'Content-Type' => 'application/json' ),
+        'body'    => '{}',
     );
 
-    $response = wp_remote_post( WPEI_SHOPIFY_LICENCE_ENDPOINT . 'getCollections', $remote_post_data);
+    $response = wp_remote_post( WPELEMENTO_CATALOG_API . 'getCollections', $remote_post_data);
 
     if (is_wp_error($response)) {
         
@@ -85,9 +87,9 @@ function get_filtered_products() {
     );
     $body = wp_json_encode($remote_post_data);
 
-    $options = ['body' => $body, 'headers' => ['Content-Type' => 'application/json', ]];
+    $options = ['timeout' => 20, 'body' => $body, 'headers' => ['Content-Type' => 'application/json', ]];
 
-    $response = wp_remote_post( WPEI_SHOPIFY_LICENCE_ENDPOINT . 'getFilteredProductsModal', $options);
+    $response = wp_remote_post( WPELEMENTO_CATALOG_API . 'getFilteredProductsModal', $options);
 
     if (is_wp_error($response)) {
         

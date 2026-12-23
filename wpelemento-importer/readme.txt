@@ -4,7 +4,7 @@ Tags: website builder, One click demo Import, templates
 Requires at least: 5.2
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 0.7.4
+Stable tag: 0.7.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,10 @@ imports. Empower your creativity and streamline your workflow with WPelemento Im
 By following these steps, you can efficiently set up your WordPress website using WP Elemento themes with WPelemento Importer. This streamlined process ensures that even users with minimal technical expertise can achieve professional results quickly and easily
 
 == Changelog ==
+
+= 0.7.5 - 2026-12-23 =
+* **Fixes** - Theme categories, the Premium Templates list (search and Load More), the theme popup in the Elementor editor and the upgrade banner now load from the new WPElemento theme catalogue API (api.wpelemento.com), after the old theme store was closed. License activation and status checks are unchanged.
+* **Fixes** - The Premium Templates page no longer shows PHP warnings when the theme list cannot be loaded.
 
 = 0.7.4 - 2026-12-01 =
 * **Update** - Themes that include the new wpelemento.com license client (Appearance > Theme License) now unlock the demo import from that license. The importer no longer asks for a second key.

@@ -56,10 +56,10 @@ function premium_upsell_banner_notice_html(){
         return $cached_html;
     }
 
-    $endpoint = WPEI_SHOPIFY_LICENCE_ENDPOINT . 'get_elemento_premium_theme_details';
+    $endpoint = WPELEMENTO_CATALOG_API . 'get_elemento_premium_theme_details';
     $body = ['theme_text_domain' => wp_get_theme()->get('TextDomain') ];
     $body = wp_json_encode($body);
-    $options = ['body' => $body, 'headers' => ['Content-Type' => 'application/json', ]];
+    $options = ['timeout' => 20, 'body' => $body, 'headers' => ['Content-Type' => 'application/json', ]];
     $response = wp_remote_post($endpoint, $options);
 
     $html = '';

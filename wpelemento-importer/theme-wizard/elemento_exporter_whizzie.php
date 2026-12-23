@@ -941,7 +941,7 @@ class WPElemento_Importer_ThemeWhizzie {
 
       public function wpelemento_importer_pro_templates_api( $cursor, $category, $search ){
 
-        $endpoint_url = WPEI_SHOPIFY_LICENCE_ENDPOINT . 'getFilteredProducts';
+        $endpoint_url = WPELEMENTO_CATALOG_API . 'getFilteredProducts';
 
         $remote_post_data = array(
           'collectionHandle' => $category,
@@ -957,6 +957,7 @@ class WPElemento_Importer_ThemeWhizzie {
         $body = wp_json_encode($remote_post_data);
 
         $options = [
+            'timeout' => 20,
             'body' => $body,
             'headers' => [
                 'Content-Type' => 'application/json'
@@ -993,9 +994,10 @@ class WPElemento_Importer_ThemeWhizzie {
 
         $cat_array = array();
 
-        $endpoint_url = WPEI_SHOPIFY_LICENCE_ENDPOINT . 'getCollections';
+        $endpoint_url = WPELEMENTO_CATALOG_API . 'getCollections';
         $options = [
-          'body' => [],
+          'timeout' => 20,
+          'body' => '{}',
           'headers' => [
               'Content-Type' => 'application/json'
           ]
@@ -1134,7 +1136,7 @@ class WPElemento_Importer_ThemeWhizzie {
               <?php }
             } ?>
           </div>
-          <?php if($themes_arr['total_pages']->hasNextPage) { ?>
+          <?php if ( ! empty( $themes_arr['total_pages']->hasNextPage ) ) { ?>
             <div class="main-grid-card-load-more-parent text-center my-2">
               <input type="hidden" name="load_more" value="<?php echo esc_attr(isset($themes_arr['total_pages']->endCursor) ? $themes_arr['total_pages']->endCursor : ''); ?>">
               <button class="btn btn-primary template_pagination"><?php echo esc_html('Load More'); ?></button>
