@@ -1,5 +1,16 @@
 jQuery(document).ready(function($) {
 
+    // Escape API text before it is put into HTML, and allow only http(s) links.
+    function wpelEsc(value) {
+        return String(value === undefined || value === null ? '' : value).replace(/[&<>"'`]/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c];
+        });
+    }
+    function wpelUrl(value) {
+        value = String(value === undefined || value === null ? '' : value).trim();
+        return /^https?:\/\//i.test(value) ? wpelEsc(value) : '';
+    }
+
     $('.template_pagination').on('click', function(e) {
 
         $('.main-grid-card-parent-pulse').show();
@@ -40,12 +51,13 @@ jQuery(document).ready(function($) {
 
                         const product_node = theme.node;
                         
-                        const imageUrl = product_node.images.edges[0]?.node?.src;
+                        const imageUrl = wpelUrl(product_node?.images?.edges?.[0]?.node?.src);
+                        const themeTitle = wpelEsc(product_node.title);
 
-                        let product_permalink = product_node.onlineStoreUrl;                        
+                        let product_permalink = wpelUrl(product_node.onlineStoreUrl);                        
                         var demo_link = '';
                         if (product_node?.metafield?.value) {
-                            demo_link = product_node.metafield.value;                               
+                            demo_link = wpelUrl(product_node.metafield.value);                               
                         }
 
                         if ( !product_node.hasOwnProperty('inCollection') || product_node?.inCollection) {
@@ -54,13 +66,13 @@ jQuery(document).ready(function($) {
                                 <div class="main-grid-card-parent col-lg-4 col-md-6 col-12">
                                     <div class="main-grid-card-parent-inner">
                                         <div class="main-grid-card-parent-inner-image-head">
-                                            <img class="main-grid-card-parent-inner-image" src="`+ imageUrl +`" width="100" height="100" alt="`+ product_node.title +`">
+                                            <img class="main-grid-card-parent-inner-image" src="`+ imageUrl +`" width="100" height="100" alt="`+ themeTitle +`">
                                         </div>
                                         <div class="main-grid-card-parent-inner-description">
-                                            <h3>`+ product_node.title +`</h3>
+                                            <h3>`+ themeTitle +`</h3>
                                             <div class="main-grid-card-parent-inner-button">
                                                 <a target="_blank" href="`+ product_permalink +`" class="main-grid-card-parent-inner-button-buy">Buy Now</a>
-                                                <a href="#" class="main-grid-card-parent-inner-button-preview wpel-demo-preview-btn" data-demo-url="`+ demo_link +`" data-theme-title="`+ product_node.title +`" data-buy-url="`+ product_permalink +`">Demo</a>
+                                                <a href="#" class="main-grid-card-parent-inner-button-preview wpel-demo-preview-btn" data-demo-url="`+ demo_link +`" data-theme-title="`+ themeTitle +`" data-buy-url="`+ product_permalink +`">Demo</a>
                                             </div>
                                         </div>
                                     </div>
@@ -110,12 +122,13 @@ jQuery(document).ready(function($) {
 
                         const product_node = theme.node;
                         
-                        const imageUrl = product_node.images.edges[0]?.node?.src;
+                        const imageUrl = wpelUrl(product_node?.images?.edges?.[0]?.node?.src);
+                        const themeTitle = wpelEsc(product_node.title);
 
-                        let product_permalink = product_node.onlineStoreUrl;                        
+                        let product_permalink = wpelUrl(product_node.onlineStoreUrl);                        
                         var demo_link = '';
                         if (product_node?.metafield?.value) {
-                            demo_link = product_node.metafield.value;                               
+                            demo_link = wpelUrl(product_node.metafield.value);                               
                         }
 
                         if ( !product_node.hasOwnProperty('inCollection') || product_node?.inCollection) {
@@ -124,13 +137,13 @@ jQuery(document).ready(function($) {
                                 <div class="main-grid-card-parent col-lg-4 col-md-6 col-12">
                                     <div class="main-grid-card-parent-inner">
                                         <div class="main-grid-card-parent-inner-image-head">
-                                            <img class="main-grid-card-parent-inner-image" src="`+ imageUrl +`" width="100" height="100" alt="`+ product_node.title +`">
+                                            <img class="main-grid-card-parent-inner-image" src="`+ imageUrl +`" width="100" height="100" alt="`+ themeTitle +`">
                                         </div>
                                         <div class="main-grid-card-parent-inner-description">
-                                            <h3>`+ product_node.title +`</h3>
+                                            <h3>`+ themeTitle +`</h3>
                                             <div class="main-grid-card-parent-inner-button">
                                                 <a target="_blank" href="`+ product_permalink +`" class="main-grid-card-parent-inner-button-buy">Buy Now</a>
-                                                <a href="#" class="main-grid-card-parent-inner-button-preview wpel-demo-preview-btn" data-demo-url="`+ demo_link +`" data-theme-title="`+ product_node.title +`" data-buy-url="`+ product_permalink +`">Demo</a>
+                                                <a href="#" class="main-grid-card-parent-inner-button-preview wpel-demo-preview-btn" data-demo-url="`+ demo_link +`" data-theme-title="`+ themeTitle +`" data-buy-url="`+ product_permalink +`">Demo</a>
                                             </div>
                                         </div>
                                     </div>

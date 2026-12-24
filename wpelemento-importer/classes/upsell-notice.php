@@ -50,24 +50,19 @@ function wpei_upsell_banner_close_script() { ?>
 
 function premium_upsell_banner_notice_html(){
 
-    $transient_key = 'wpel_upsell_banner_' . md5(wp_get_theme()->get('TextDomain'));
+    // The plugin version is part of the key so cached banners are rebuilt when the banner text changes.
+    $transient_key = 'wpel_upsell_banner_' . md5(wp_get_theme()->get('TextDomain') . '|' . EDI_VERSION);
     $cached_html = get_transient($transient_key);
     if (false !== $cached_html) {
         return $cached_html;
     }
 
-    $endpoint = WPELEMENTO_CATALOG_API . 'get_elemento_premium_theme_details';
-    $body = ['theme_text_domain' => wp_get_theme()->get('TextDomain') ];
-    $body = wp_json_encode($body);
-    $options = ['timeout' => 20, 'body' => $body, 'headers' => ['Content-Type' => 'application/json', ]];
-    $response = wp_remote_post($endpoint, $options);
+    $response_body = wpei_catalog_request( 'get_elemento_premium_theme_details', array( 'theme_text_domain' => wp_get_theme()->get('TextDomain') ) );
 
     $html = '';
 
-    if (!is_wp_error($response)) {
+    if ( is_object( $response_body ) ) {
 
-        $response_body = wp_remote_retrieve_body($response);
-        $response_body = json_decode($response_body);
         $currency_symbol = isset($response_body->currency_symbol) ? $response_body->currency_symbol : '';
 
         if (is_object($response_body) && !empty($response_body->data) && is_array($response_body->data) && isset($response_body->data[0]->permalink)) {
@@ -82,7 +77,7 @@ function premium_upsell_banner_notice_html(){
             $html .= '<section class="ele-banner-main">
                 <div class="ele-banner-main-content">
                     <h3 class="ele-banner-heading">Upgrade to Premium | Get 25% OFF</h3>
-                    <p class="ele-banner-para">Try Our '.$product_title.' & Explore Some Additional Features At Just '.$final_price.' Use Coupon "<span class="ele-banner-coupon-code">SPOOKY25</span>"</p>
+                    <p class="ele-banner-para">Try Our '.$product_title.' & Explore Some Additional Features At Just '.$final_price.' Use Coupon "<span class="ele-banner-coupon-code">ELEMENTO25</span>"</p>
                     <div class="ele-banner-button">
                         <a class="ele-banner-pre-btn ele-premium" target="_blank" href="'.esc_url($product_permalink).'">Get Premium</a>
                         <a class="ele-banner-pre-btn ele-explore" target="_blank" href="'.esc_url(admin_url('admin.php?page=elemento-templates')).'">Explore More Templates</a>

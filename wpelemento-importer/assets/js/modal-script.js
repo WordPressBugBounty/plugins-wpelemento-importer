@@ -1,4 +1,14 @@
 jQuery(document).ready(function($){
+    // Escape API text before it is put into HTML, and allow only http(s) links.
+    function wpelEsc(value) {
+        return String(value === undefined || value === null ? '' : value).replace(/[&<>"'`]/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c];
+        });
+    }
+    function wpelUrl(value) {
+        value = String(value === undefined || value === null ? '' : value).trim();
+        return /^https?:\/\//i.test(value) ? wpelEsc(value) : '';
+    }
     let templateAddSection = $("#tmpl-elementor-add-section");
 
     if (0 < templateAddSection.length) {
@@ -45,7 +55,7 @@ jQuery(document).ready(function($){
                       success: function(response) {
                         if ( response.success && response.data ) {
                           collectionsArray = response.data.collections.map(collection => ({
-                            id: collection.id.replace('gid://shopify/Collection/', ''),
+                            id: String(collection.id || '').replace('gid://shopify/Collection/', ''),
                             title: collection.title
                           }));
                         }
@@ -133,7 +143,7 @@ jQuery(document).ready(function($){
                                                     <h3>Templates Categories</h3>
                                                       <ul class="wpel-popup-collections-wrap">`;
                                                         collectionsArray.forEach(function(collection) {
-                                                          productsHTML += `<li><input type="checkbox" value="`+ collection.id +`"><span>`+ collection.title +`</span></li>`;
+                                                          productsHTML += `<li><input type="checkbox" value="`+ wpelEsc(collection.id) +`"><span>`+ wpelEsc(collection.title) +`</span></li>`;
                                                         });
                                                       productsHTML += `</ul>
                                                   </div>
@@ -154,10 +164,12 @@ jQuery(document).ready(function($){
 
                                                             response.data.products.forEach(function(product) {
 
-                                                                var title = product.title ? product.title : 'No Title Available';
+                                                                var title = wpelEsc(product.title ? product.title : 'No Title Available');
                                                                 var handle = product.handle ? product.handle : '';
-                                                                var previewLink = product.demo ? product.demo : '#';
-                                                                var imageSrc = product.image ? product.image : 'https://via.placeholder.com/300';
+                                                                var previewLink = wpelUrl(product.demo) || '#';
+                                                                var imageSrc = wpelUrl(product.image);
+                            var permalink = wpelUrl(product.permalink);
+                            var downloadCount = wpelEsc(product.downloadCount);
 
                                                                 productsHTML += `<div class="main-grid-card-parent">
                                                                     <div class="main-grid-card-parent-inner">
@@ -167,15 +179,15 @@ jQuery(document).ready(function($){
                                                                         <div class="main-grid-card-parent-inner-description">
                                                                             <h3>`+ title +`</h3>
                                                                             <div class="main-grid-card-parent-inner-button">
-                                                                                <a target="_blank" href="`+ product.permalink +`" class="main-grid-card-parent-inner-button-buy">Buy Now</a>
-                                                                                <a href="#" class="main-grid-card-parent-inner-button-preview wpel-demo-preview-btn" data-demo-url="`+ previewLink +`" data-theme-title="`+ title +`" data-buy-url="`+ product.permalink +`">Demo</a>
+                                                                                <a target="_blank" href="`+ permalink +`" class="main-grid-card-parent-inner-button-buy">Buy Now</a>
+                                                                                <a href="#" class="main-grid-card-parent-inner-button-preview wpel-demo-preview-btn" data-demo-url="`+ previewLink +`" data-theme-title="`+ title +`" data-buy-url="`+ permalink +`">Demo</a>
                                                                                 <a class="main-grid-card-parent-inner-button-preview"><svg xmlns="http://www.w3.org/2000/svg" width="9.872" height="10.119" viewBox="0 0 9.872 10.119">
                                                                                 <g id="Group_33" data-name="Group 33" transform="translate(-11 -10.151)">
                                                                                     <path id="Path_21" data-name="Path 21" d="M22.609,10.151v3.035h-1.7l2.917,4.376,2.917-4.376h-1.7V10.151ZM25.229,14l-1.4,2.107L22.42,14h1V10.961h.81V14Z" transform="translate(-8.469)" fill="#fff"/>
                                                                                     <path id="Path_22" data-name="Path 22" d="M18.9,53.544H11.81V51.383H11v2.971h8.711V51.383H18.9Z" transform="translate(0 -35.247)" fill="#fff"/>
                                                                                     <path id="Path_23" data-name="Path 23" d="M25.146,59.379v2.972H16v-.81h8.336V59.379Z" transform="translate(-4.274 -42.082)" fill="#fff"/>
                                                                                 </g>
-                                                                                </svg>`+ product.downloadCount +`</a>
+                                                                                </svg>`+ downloadCount +`</a>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -289,10 +301,12 @@ jQuery(document).ready(function($){
 
                         response.data.products.forEach(function(product) {
 
-                            var title = product.title ? product.title : 'No Title Available';
+                            var title = wpelEsc(product.title ? product.title : 'No Title Available');
                             var handle = product.handle ? product.handle : '';
-                            var previewLink = product.demo ? product.demo : '#';
-                            var imageSrc = product.image ? product.image : 'https://via.placeholder.com/300';
+                            var previewLink = wpelUrl(product.demo) || '#';
+                            var imageSrc = wpelUrl(product.image);
+                            var permalink = wpelUrl(product.permalink);
+                            var downloadCount = wpelEsc(product.downloadCount);
 
                             productsHTML += `<div class="main-grid-card-parent">
                                 <div class="main-grid-card-parent-inner">
@@ -302,15 +316,15 @@ jQuery(document).ready(function($){
                                     <div class="main-grid-card-parent-inner-description">
                                         <h3>`+ title +`</h3>
                                         <div class="main-grid-card-parent-inner-button">
-                                            <a target="_blank" href="`+ product.permalink +`" class="main-grid-card-parent-inner-button-buy">Buy Now</a>
-                                            <a href="#" class="main-grid-card-parent-inner-button-preview wpel-demo-preview-btn" data-demo-url="`+ previewLink +`" data-theme-title="`+ title +`" data-buy-url="`+ product.permalink +`">Demo</a>
+                                            <a target="_blank" href="`+ permalink +`" class="main-grid-card-parent-inner-button-buy">Buy Now</a>
+                                            <a href="#" class="main-grid-card-parent-inner-button-preview wpel-demo-preview-btn" data-demo-url="`+ previewLink +`" data-theme-title="`+ title +`" data-buy-url="`+ permalink +`">Demo</a>
                                             <a class="main-grid-card-parent-inner-button-preview"><svg xmlns="http://www.w3.org/2000/svg" width="9.872" height="10.119" viewBox="0 0 9.872 10.119">
                                               <g id="Group_33" data-name="Group 33" transform="translate(-11 -10.151)">
                                                 <path id="Path_21" data-name="Path 21" d="M22.609,10.151v3.035h-1.7l2.917,4.376,2.917-4.376h-1.7V10.151ZM25.229,14l-1.4,2.107L22.42,14h1V10.961h.81V14Z" transform="translate(-8.469)" fill="#fff"/>
                                                 <path id="Path_22" data-name="Path 22" d="M18.9,53.544H11.81V51.383H11v2.971h8.711V51.383H18.9Z" transform="translate(0 -35.247)" fill="#fff"/>
                                                 <path id="Path_23" data-name="Path 23" d="M25.146,59.379v2.972H16v-.81h8.336V59.379Z" transform="translate(-4.274 -42.082)" fill="#fff"/>
                                               </g>
-                                            </svg> `+ product.downloadCount +`</a>
+                                            </svg> `+ downloadCount +`</a>
                                         </div>
                                     </div>
                                 </div>
@@ -357,7 +371,7 @@ jQuery(document).ready(function($){
                             '<button id="wpel-demo-nav-forward" style="'+btnBase+'" title="Forward">'+
                                 '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a7aaad" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'+
                             '</button>'+
-                            '<span style="margin-left:8px;background:#ffd15c;color:#1d2327;font-size:11px;font-weight:700;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:3px 8px;border-radius:999px;white-space:nowrap;">25% OFF: SPOOKY25</span>'+
+                            '<span style="margin-left:8px;background:#ffd15c;color:#1d2327;font-size:11px;font-weight:700;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:3px 8px;border-radius:999px;white-space:nowrap;">25% OFF: ELEMENTO25</span>'+
                         '</div>'+
                         // Center: theme info + promo
                         '<div style="display:flex;align-items:center;gap:10px;min-width:0;">'+
@@ -397,7 +411,7 @@ jQuery(document).ready(function($){
         $('body').on('click', '.wpel-demo-preview-btn', function (e) {
             e.preventDefault();
             var demoUrl = $(this).data('demo-url');
-            if (!demoUrl || demoUrl === '#') return;
+            if (!demoUrl || !/^https?:\/\//i.test(String(demoUrl))) return;
             // Open the theme demo in a new browser tab
             window.open(demoUrl, '_blank', 'noopener');
         });

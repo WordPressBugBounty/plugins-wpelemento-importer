@@ -196,7 +196,7 @@ class WPElemento_Importer_ThemeWhizzie {
           wp_enqueue_style('bootstrap.min.css', EDI_URL . 'assets/css/bootstrap.min.css');
           wp_enqueue_script('bootstrap.bundle.min.js', EDI_URL . 'assets/js/bootstrap.bundle.min.js');
           wp_enqueue_script('fontawesome.min.js', EDI_URL . 'theme-wizard/assets/js/all.min.js');
-          wp_enqueue_script('tabs', EDI_URL . 'theme-wizard/assets/js/pagination.js');
+          wp_enqueue_script('tabs', EDI_URL . 'theme-wizard/assets/js/pagination.js', array('jquery'), EDI_VERSION);
         }
     }
     public static function get_instance() {
@@ -388,7 +388,7 @@ class WPElemento_Importer_ThemeWhizzie {
                 <div class="col-md-12">
                     <div class="main-grid-banner-coupon-parent">
                         <h3 class="main-grid-banner-coupon-heading"><?php echo esc_html('Get Flat 25% OFF On Premium Themes'); ?></h3>
-                        <p class="main-grid-banner-coupon-para"><?php echo esc_html('Use Coupon Code "'); ?><span id="themeCouponCode"><?php echo esc_html('SPOOKY25');?></span><?php echo esc_html('" At Check Out'); ?></p>
+                        <p class="main-grid-banner-coupon-para"><?php echo esc_html('Use Coupon Code "'); ?><span id="themeCouponCode"><?php echo esc_html('ELEMENTO25');?></span><?php echo esc_html('" At Check Out'); ?></p>
                     </div>
                 </div>
             </div>
@@ -941,45 +941,78 @@ class WPElemento_Importer_ThemeWhizzie {
 
       public function wpelemento_importer_pro_templates_api( $cursor, $category, $search ){
 
-        $endpoint_url = WPELEMENTO_CATALOG_API . 'getFilteredProducts';
-
-        $remote_post_data = array(
-          'collectionHandle' => $category,
-          'productHandle' => $search,
-          'paginationParams' => array(
-            "first" => 12,
-            "afterCursor" => $cursor,
-            "beforeCursor" => "",
-            "reverse" => true
-          )
-        );
-
-        $body = wp_json_encode($remote_post_data);
-
-        $options = [
-            'timeout' => 20,
-            'body' => $body,
-            'headers' => [
-                'Content-Type' => 'application/json'
-            ]
-        ];
-        $response = wp_remote_post($endpoint_url, $options);
-
         $themes_array = array();
+        $cursor = (string) $cursor;
 
-        if (!is_wp_error($response)) {
-          
-          $response_body = wp_remote_retrieve_body($response);
-          $response_body = json_decode($response_body);
-          
-          if (isset($response_body->data) && !empty($response_body->data)) {
-            if (isset($response_body->data->products) && !empty($response_body->data->products)) {
+        // Cursors starting with "p:" come from the fallback below (page numbers), not from getFilteredProducts.
+        if ( 0 !== strpos( $cursor, 'p:' ) ) {
+          $response_body = wpei_catalog_request( 'getFilteredProducts', array(
+            'collectionHandle' => $category,
+            'productHandle' => $search,
+            'paginationParams' => array(
+              "first" => 12,
+              "afterCursor" => $cursor,
+              "beforeCursor" => "",
+              "reverse" => true
+            )
+          ) );
 
-              $themes_array['themes'] = $response_body->data->products;
-              $themes_array['total_pages'] = $response_body->data->pageInfo;
-            }            
+          if (isset($response_body->data->products) && !empty($response_body->data->products)) {
+            $themes_array['themes'] = $response_body->data->products;
+            $themes_array['total_pages'] = isset($response_body->data->pageInfo) ? $response_body->data->pageInfo : null;
+            return $themes_array;
+          }
+
+          // A valid but empty answer (e.g. no search results) is final; only fall back when no server answered.
+          if ( is_object( $response_body ) && isset( $response_body->data ) ) {
+            return $themes_array;
           }
         }
+
+        return $this->wpelemento_importer_pro_templates_fallback( $cursor, $search );
+      }
+
+      /**
+       * Fallback for the Premium Templates list: when getFilteredProducts is not reachable,
+       * build the same list from getFilteredProductsModal (page-number pagination).
+       */
+      private function wpelemento_importer_pro_templates_fallback( $cursor, $search ) {
+
+        $themes_array = array();
+        $page = ( 0 === strpos( $cursor, 'p:' ) ) ? absint( substr( $cursor, 2 ) ) : 0;
+
+        $response_body = wpei_catalog_request( 'getFilteredProductsModal', array(
+          'productHandle' => $search,
+          'paginationParams' => array( 'page' => $page, 'size' => 12 ),
+          'collectionIds' => array(),
+        ) );
+
+        if ( empty( $response_body->data->products ) || ! is_array( $response_body->data->products ) ) {
+          return $themes_array;
+        }
+
+        $themes = array();
+        foreach ( $response_body->data->products as $product ) {
+          $themes[] = (object) array(
+            'node' => (object) array(
+              'title'          => isset( $product->title ) ? $product->title : '',
+              'handle'         => isset( $product->handle ) ? $product->handle : '',
+              'onlineStoreUrl' => isset( $product->permalink ) ? $product->permalink : '',
+              'metafield'      => (object) array( 'value' => isset( $product->demo ) ? $product->demo : '' ),
+              'images'         => (object) array( 'edges' => array( (object) array( 'node' => (object) array( 'src' => isset( $product->image ) ? $product->image : '' ) ) ) ),
+            ),
+          );
+        }
+
+        $pagination = isset( $response_body->data->paginationParams ) ? $response_body->data->paginationParams : null;
+        $has_next = ! empty( $pagination->hasNextPage );
+        $next_page = isset( $pagination->page ) ? absint( $pagination->page ) : $page + 1;
+
+        $themes_array['themes'] = $themes;
+        $themes_array['total_pages'] = (object) array(
+          'hasNextPage' => $has_next,
+          'endCursor'   => $has_next ? 'p:' . $next_page : '',
+        );
 
         return $themes_array;
       }
@@ -994,21 +1027,10 @@ class WPElemento_Importer_ThemeWhizzie {
 
         $cat_array = array();
 
-        $endpoint_url = WPELEMENTO_CATALOG_API . 'getCollections';
-        $options = [
-          'timeout' => 20,
-          'body' => '{}',
-          'headers' => [
-              'Content-Type' => 'application/json'
-          ]
-        ];
-        $response = wp_remote_post($endpoint_url, $options);
+        $response_body = wpei_catalog_request( 'getCollections' );
 
-        if (!is_wp_error($response)) {
-          $response_body = wp_remote_retrieve_body($response);
-          $response_body = json_decode($response_body);
-
-          if (isset($response_body->data) && !empty($response_body->data)) {
+        if ( is_object( $response_body ) ) {
+          if (isset($response_body->data) && !empty($response_body->data) && is_array($response_body->data)) {
 
             $cat_array = $response_body->data;
           }
@@ -1062,7 +1084,7 @@ class WPElemento_Importer_ThemeWhizzie {
             <div class="col-md-12">
               <div class="main-grid-banner-coupon-parent">
                 <h3 class="main-grid-banner-coupon-heading"><?php echo esc_html('Get Flat 25% OFF On Premium Themes'); ?></h3>
-                <p class="main-grid-banner-coupon-para"><?php echo esc_html('Use Coupon Code "'); ?><span id="themeCouponCode"><?php echo esc_html('SPOOKY25');?></span><?php echo esc_html('" At Check Out'); ?></p>
+                <p class="main-grid-banner-coupon-para"><?php echo esc_html('Use Coupon Code "'); ?><span id="themeCouponCode"><?php echo esc_html('ELEMENTO25');?></span><?php echo esc_html('" At Check Out'); ?></p>
               </div>
             </div>
           </div>

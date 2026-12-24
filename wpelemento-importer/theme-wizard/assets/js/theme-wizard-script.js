@@ -147,7 +147,7 @@ var Whizzie = (function($) {
               '<button id="wpel-demo-nav-forward" style="'+btnBase+'font-size:16px;" title="Forward">'+
                 '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a7aaad" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'+
               '</button>'+
-              '<span style="margin-left:8px;background:#ffd15c;color:#1d2327;font-size:11px;font-weight:700;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:3px 8px;border-radius:999px;white-space:nowrap;">25% OFF: SPOOKY25</span>'+
+              '<span style="margin-left:8px;background:#ffd15c;color:#1d2327;font-size:11px;font-weight:700;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:3px 8px;border-radius:999px;white-space:nowrap;">25% OFF: ELEMENTO25</span>'+
             '</div>'+
 
             // Center: theme info + promo
@@ -180,7 +180,7 @@ var Whizzie = (function($) {
     $(document).on('click', '.wpel-demo-preview-btn', function (e) {
       e.preventDefault();
       var demoUrl = $(this).data('demo-url');
-      if (!demoUrl || demoUrl === '#') return;
+      if (!demoUrl || !/^https?:\/\//i.test(String(demoUrl))) return;
       // Open the theme demo in a new browser tab
       window.open(demoUrl, '_blank', 'noopener');
     });
